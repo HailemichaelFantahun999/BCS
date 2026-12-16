@@ -1,0 +1,62 @@
+# Development stack: hot reload for Django and React.
+#   docker compose up --build
+#   App:   http://localhost:5173
+#   API:   http://localhost:8000/api/
+#   Admin: http://localhost:8000/admin/
+name: bcs
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bcs}
+      POSTGRES_USER: ${POSTGRES_USER:-bcs}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bcs}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    command: python manage.py runserver 0.0.0.0:8000
+    environment:
+      DJANGO_DEBUG: "1"
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-insecure-change-me}
+      POSTGRES_DB: ${POSTGRES_DB:-bcs}
+      POSTGRES_USER: ${POSTGRES_USER:-bcs}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bcs}
+      POSTGRES_HOST: db
+      DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME:-}
+      DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD:-}
+      BUDGET_ALLOW_OVERSPEND: ${BUDGET_ALLOW_OVERSPEND:-0}
+    volumes:
+      - ./backend:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    environment:
+      VITE_PROXY_TARGET: http://backend:8000
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

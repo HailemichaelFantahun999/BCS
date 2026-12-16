@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Noto Sans Ethiopic", ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #eef3ff;
+  --color-brand-100: #dbe5fe;
+  --color-brand-200: #bfd1fe;
+  --color-brand-300: #93b2fd;
+  --color-brand-400: #6089fa;
+  --color-brand-500: #3b63f5;
+  --color-brand-600: #2546ea;
+  --color-brand-700: #1d35d7;
+  --color-brand-800: #1e2eae;
+  --color-brand-900: #1e2d89;
+  --color-brand-950: #121b4f;
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-slate-50 text-slate-800 antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  .num { font-variant-numeric: tabular-nums; }
+}
+
+/* Thin scrollbars for wide tables */
+.scroll-thin::-webkit-scrollbar { height: 8px; width: 8px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+.scroll-thin::-webkit-scrollbar-track { background: transparent; }
+
+@keyframes slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.animate-slide-in { animation: slide-in .22s ease-out; }
+.animate-fade-in { animation: fade-in .15s ease-out; }
+.animate-toast-in { animation: toast-in .2s ease-out; }
